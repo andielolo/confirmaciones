@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario familiar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Paleta: crema, rojo tomate, rosa, azul cielo y amarillo mantequilla */
+  :root{
+    --bg:#f7eedf; --card:#fdf7ee; --ink:#b13a2f; --muted:#c9776c; --line:#efd9cc;
+    --red:#cf4237; --pink:#f8b7c1; --blue:#a9cbdb; --yellow:#fcd77e;
+    --heat:207,66,55;
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  main{max-width:780px;margin:0 auto;padding:24px 16px 40px}
+  .marco{border:1.5px solid var(--red);border-radius:26px;padding:22px;background:var(--bg)}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .logo{width:34px;height:34px;border-radius:50%;background:var(--pink);display:grid;place-items:center;
+        font-family:var(--serif);font-style:italic;font-weight:600;color:var(--red);font-size:1.1rem;flex:none}
+  .pildora{background:var(--pink);border-radius:999px;padding:4px;font-size:.8rem;display:flex;gap:10px;align-items:center}
+  .pildora b{background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:500}
+  h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(2.1rem,6vw,3rem);margin:0;color:var(--red);line-height:1.05}
+  .rango{color:var(--muted);margin:6px 0 22px}
+  .card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:18px}
+  h2{font-family:var(--serif);font-weight:500;font-size:1.3rem;margin:0 0 12px;color:var(--red)}
+  label{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:8px;color:var(--red)}
+  input[type=text]{width:100%;padding:11px 16px;font:inherit;font-size:1rem;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;background:#fff}
+  input[type=text]::placeholder{color:#e0a79f}
+  input[type=text]:focus{outline:none;border-color:var(--red)}
+  .aviso{font-size:.9rem;color:var(--red);min-height:1.3em;margin:6px 0 0}
+  .mes{margin-top:16px}
+  .mes h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .dow{font-size:.75rem;text-align:center;color:var(--muted);padding-bottom:2px}
+  .dia{position:relative;aspect-ratio:1/1;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+       font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:var(--ink);transition:transform .1s}
+  .dia:active{transform:scale(.95)}
+  .dia .num{font-weight:600;font-size:1rem}
+  .dia .votos{font-size:.68rem;opacity:.85}
+  .dia.sel{border:2.5px solid var(--red)}
+  .dia.sel::after{content:"♥";position:absolute;top:2px;right:6px;font-size:.75rem;color:var(--red)}
+  .vacio{aspect-ratio:1/1}
+  .acciones{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  button.prim{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}
+  button.prim:disabled{opacity:.45;cursor:default}
+  button.sec{background:var(--pink);border:0;border-radius:999px;padding:12px 18px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--red)}
+  .estado{font-size:.9rem;color:var(--muted)}
+  .resultados{background:var(--yellow)}
+  .resultados h2{font-style:italic;font-weight:600;font-size:1.8rem}
+  .resultados .estado{color:var(--ink)}
+  .top{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .top li{background:var(--card);border-radius:14px;padding:12px 14px}
+  .top .fila{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+  .barra{height:6px;background:#f6d3cf;border-radius:4px;margin:7px 0 5px;overflow:hidden}
+  .barra span{display:block;height:100%;background:var(--red);border-radius:4px}
+  .nombres{font-size:.85rem;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--pink);border-radius:999px;padding:4px 12px;font-size:.85rem}
+  .chip:nth-child(3n+2){background:var(--blue)}
+  .chip:nth-child(3n){background:var(--card)}
+  details{margin-top:12px}
+  details summary{cursor:pointer;display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:7px 16px;font-size:.9rem;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details[open] summary{margin-bottom:10px}
+  .demo{background:var(--blue);border-radius:16px;padding:10px 14px;font-size:.85rem;margin-bottom:18px}
+  .detalle{font-size:.9rem;margin-top:12px;min-height:1.3em}
+  footer{background:var(--red);color:#fdf7ee;border-radius:20px;padding:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  footer .grande{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1}
+  footer small{opacity:.8}
+  @media (max-width:520px){
+    main{padding:10px 8px 24px}
+    .marco{padding:14px 12px;border-radius:22px}
+    .card{padding:14px 12px}
+    .grid{gap:4px}
+    .dia{border-radius:10px}
+    .dia .votos{font-size:.6rem}
+    .chips:empty{display:none}
+  }
+</style>
+</head>
+<body>
+<main>
+ <div class="marco">
+  <header>
+    <div class="logo">cf</div>
+    <div class="pildora"><b>¿Qué día nos vemos?</b></div>
+  </header>
+  <h1 id="titulo"></h1>
+  <p class="rango" id="rango"></p>
+  <div class="demo" id="demo" hidden>Modo prueba: no se encontró el servidor, así que los votos se guardan solo en este navegador. Ya publicada en Netlify, todos votan en la misma lista.</div>
+
+  <section class="card">
+    <label for="nombre">Tu nombre</label>
+    <input type="text" id="nombre" maxlength="60" autocomplete="name" placeholder="Ej. Andie">
+    <p class="aviso" id="aviso"></p>
+    <h2 id="instruccion" style="margin-top:12px"></h2>
+    <div id="calendario"></div>
+    <p class="detalle" id="detalle"></p>
+    <div class="acciones">
+      <button class="prim" id="enviar" disabled>Enviar mi disponibilidad</button>
+      <button class="sec" id="limpiar">Desmarcar todo</button>
+      <span class="estado" id="estado"></span>
+    </div>
+  </section>
+
+  <section class="card resultados">
+    <h2>Resultados hasta ahora</h2>
+    <p class="estado" id="resumen">Cargando…</p>
+    <ul class="top" id="top"></ul>
+    <details>
+      <summary>Ver todos los días</summary>
+      <ul class="top" id="todos"></ul>
+    </details>
+    <h2 style="margin-top:20px;font-size:1.3rem">Quién ya respondió</h2>
+    <div class="chips" id="quienes"></div>
+  </section>
+
+  <footer>
+    <div class="grande">Calendario familiar</div>
+    <small>Hecho con cariño para la familia y los amigos</small>
+  </footer>
+ </div>
+</main>
+
+<script>
+/* ======== 1. CONFIGURACIÓN: lo único que necesitas editar ======== */
+const CONFIG = {
+  titulo: "Calendario familiar",
+  instruccion: "Marca los días que te funcionan",
+  inicio: "2026-12-14",        // AAAA-MM-DD
+  fin: "2026-12-31"            // AAAA-MM-DD
+};
+const API = "/api/votos";      // la función de Netlify
+let modoPrueba = false;        // se activa solo si la API no responde (p. ej. abriendo el archivo local)
+
+/* ======== 2. FECHAS ======== */
+// Se construyen como fecha local (no UTC) para que el día no se recorra por zona horaria.
+function parseISO(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); }
+function toISO(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function diasDelRango(){
+  const out=[], d=parseISO(CONFIG.inicio), fin=parseISO(CONFIG.fin);
+  while(d<=fin){ out.push(toISO(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+const fmtLargo = new Intl.DateTimeFormat("es-MX",{weekday:"short",day:"numeric",month:"short"});
+const fmtMes   = new Intl.DateTimeFormat("es-MX",{month:"long",year:"numeric"});
+const fmtRango = new Intl.DateTimeFormat("es-MX",{day:"numeric",month:"long",year:"numeric"});
+const bonito = iso => fmtLargo.format(parseISO(iso));
+
+/* ======== 3. ALMACENAMIENTO (Google Sheets o navegador) ======== */
+// La "clave" identifica a una persona: sin acentos, minúsculas, sin espacios extra.
+// Así "José " y "jose" cuentan como la misma persona y su voto se actualiza en vez de duplicarse.
+const clave = n => n.normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+const LS_KEY = "confirmaciones:" + CONFIG.titulo;
+
+function leerLocal(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ return []; } }
+
+async function cargarRespuestas(){
+  if(!modoPrueba){
+    try{
+      const r = await fetch(API, {cache:"no-store"});
+      if(!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      return j.respuestas || [];
+    }catch(e){
+      modoPrueba = true;               // sin servidor → guardar en este navegador
+      $("demo").hidden = false;
+    }
+  }
+  return leerLocal();
+}
+
+async function guardarRespuesta(nombre, dias){
+  if(!modoPrueba){
+    const r = await fetch(API, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({nombre, dias})
+    });
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "No se pudo guardar");
+    return;
+  }
+  const lista = leerLocal();
+  const k = clave(nombre);
+  const i = lista.findIndex(x => clave(x.nombre) === k);
+  if(i >= 0) lista[i] = {nombre, dias}; else lista.push({nombre, dias});
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(lista)); }catch(e){}
+}
+
+/* ======== 4. ESTADO ======== */
+const DIAS = diasDelRango();
+let respuestas = [];          // [{nombre, dias:[iso]}]
+let seleccion = new Set();    // días que marcó quien está votando ahora
+let seleccionDe = null;       // de quién son los días cargados (clave), si vienen de un voto guardado
+
+// Agrega los votos: { "2026-12-14": ["Ana","Beto"], ... }
+function conteo(){
+  const m = {}; DIAS.forEach(d => m[d]=[]);
+  respuestas.forEach(r => r.dias.forEach(d => { if(m[d]) m[d].push(r.nombre); }));
+  return m;
+}
+
+/* ======== 5. RENDER ======== */
+const $ = id => document.getElementById(id);
+
+// Los botones se crean UNA vez (construirCalendario) y después solo se actualizan (renderCalendario).
+// Así nunca se reemplaza un botón a mitad de un toque.
+const botones = {};   // iso → <button>
+
+function renderCalendario(){
+  const votos = conteo();
+  const max = Math.max(1, ...Object.values(votos).map(v=>v.length));
+  DIAS.forEach(iso => {
+    const b = botones[iso], n = votos[iso].length, sel = seleccion.has(iso);
+    b.classList.toggle("sel", sel);
+    // "Mapa de calor": más votos = fondo más intenso
+    b.style.background = n ? `rgba(var(--heat), ${0.08 + 0.42*(n/max)})` : "";
+    b.querySelector(".votos").textContent = n ? n + (n===1?" voto":" votos") : "";
+    b.title = n ? votos[iso].join(", ") : "Sin votos";
+    b.setAttribute("aria-pressed", sel);
+    b.setAttribute("aria-label", bonito(iso) + ", " + n + " votos");
+  });
+}
+
+function construirCalendario(){
+  const cont = $("calendario"); cont.textContent = "";
+
+  // Agrupar días por mes
+  const meses = {};
+  DIAS.forEach(iso => { const k = iso.slice(0,7); (meses[k] ||= []).push(iso); });
+
+  Object.values(meses).forEach(diasMes => {
+    const bloque = document.createElement("div"); bloque.className = "mes";
+    const h = document.createElement("h3"); const t = fmtMes.format(parseISO(diasMes[0])); h.textContent = t[0].toUpperCase() + t.slice(1); bloque.appendChild(h);
+    const grid = document.createElement("div"); grid.className = "grid";
+    ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].forEach(t => { const e=document.createElement("div"); e.className="dow"; e.textContent=t; grid.appendChild(e); });
+
+    // Huecos antes del primer día para que caiga en su columna correcta
+    for(let i=0;i<parseISO(diasMes[0]).getDay();i++){ const v=document.createElement("div"); v.className="vacio"; grid.appendChild(v); }
+
+    diasMes.forEach(iso => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "dia";
+      const num = document.createElement("span"); num.className="num"; num.textContent = parseISO(iso).getDate();
+      const vt = document.createElement("span"); vt.className="votos";
+      b.append(num, vt);
+      b.addEventListener("click", () => {
+        seleccion.has(iso) ? seleccion.delete(iso) : seleccion.add(iso);
+        const nombres = conteo()[iso];
+        $("detalle").textContent = bonito(iso) + ": " + (nombres.length ? nombres.join(", ") : "nadie todavía");
+        renderCalendario(); actualizarBoton();
+      });
+      botones[iso] = b;
+      grid.appendChild(b);
+    });
+    bloque.appendChild(grid); cont.appendChild(bloque);
+  });
+}
+
+function filaDia(iso, nombres, total){
+  const li = document.createElement("li");
+  const f = document.createElement("div"); f.className="fila";
+  const a = document.createElement("span"); a.textContent = bonito(iso);
+  const b = document.createElement("span"); b.textContent = nombres.length + " de " + total;
+  f.append(a,b);
+  const barra = document.createElement("div"); barra.className="barra";
+  const s = document.createElement("span"); s.style.width = (total ? 100*nombres.length/total : 0) + "%"; barra.appendChild(s);
+  const p = document.createElement("div"); p.className="nombres"; p.textContent = nombres.join(", ");
+  li.append(f, barra, p);
+  return li;
+}
+
+function renderResultados(){
+  const total = respuestas.length;
+  const votos = conteo();
+  $("resumen").textContent = total ? `${total} ${total===1?"persona respondió":"personas respondieron"}` : "Nadie ha respondido todavía. ¡Sé el primero!";
+
+  // Ordenar: más votos primero; empate → fecha más temprana
+  const orden = DIAS.slice().sort((x,y) => votos[y].length - votos[x].length || x.localeCompare(y));
+  const top = $("top"); top.textContent = "";
+  orden.filter(d => votos[d].length).slice(0,3).forEach(d => top.appendChild(filaDia(d, votos[d], total)));
+
+  const todos = $("todos"); todos.textContent = "";
+  DIAS.forEach(d => todos.appendChild(filaDia(d, votos[d], total)));
+
+  const q = $("quienes"); q.textContent = "";
+  respuestas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).forEach(r => {
+    const c = document.createElement("span"); c.className="chip"; c.textContent = r.nombre; q.appendChild(c);
+  });
+}
+
+function actualizarBoton(){
+  $("enviar").disabled = !$("nombre").value.trim();
+}
+
+// Si el nombre ya votó, precargar sus días para que pueda editar
+let ultimaClave;
+function revisarNombre(forzar){
+  const k = clave($("nombre").value);
+  // Solo redibujar si el nombre cambió: redibujar a mitad de un clic hace que ese clic se pierda
+  if(!forzar && k === ultimaClave) return;
+  ultimaClave = k;
+  const previa = k && respuestas.find(r => clave(r.nombre) === k);
+  if(previa){
+    seleccion = new Set(previa.dias);
+    seleccionDe = k;
+    $("aviso").textContent = "Ya respondiste antes: aquí están tus días. Puedes cambiarlos y volver a enviar.";
+    renderCalendario();
+  } else {
+    // Si lo marcado era de otra persona ya guardada, empezar en limpio
+    if(seleccionDe && seleccionDe !== k){ seleccion = new Set(); renderCalendario(); }
+    seleccionDe = null;
+    $("aviso").textContent = "";
+  }
+  actualizarBoton();
+}
+
+/* ======== 6. EVENTOS E INICIO ======== */
+$("nombre").addEventListener("input", actualizarBoton);
+$("nombre").addEventListener("change", () => revisarNombre());
+$("limpiar").addEventListener("click", () => { seleccion.clear(); renderCalendario(); });
+
+$("enviar").addEventListener("click", async () => {
+  const nombre = $("nombre").value.trim().replace(/\s+/g," ");
+  if(!nombre) return;
+  if(seleccion.size === 0 && !confirm("No marcaste ningún día. ¿Enviar de todos modos (ninguno me funciona)?")) return;
+  $("enviar").disabled = true; $("estado").textContent = "Guardando…";
+  try{
+    await guardarRespuesta(nombre, [...seleccion].sort());
+    try{ localStorage.setItem(LS_KEY+":yo", nombre); }catch(e){}
+    respuestas = await cargarRespuestas();
+    seleccionDe = clave(nombre);
+    $("estado").textContent = "¡Listo, gracias " + nombre + "!";
+    $("aviso").textContent = "";
+    renderCalendario(); renderResultados();
+  }catch(e){
+    $("estado").textContent = "No se pudo guardar. Revisa tu conexión e intenta otra vez.";
+  }finally{ actualizarBoton(); }
+});
+
+async function iniciar(){
+  document.title = CONFIG.titulo;
+  $("titulo").textContent = CONFIG.titulo;
+  $("instruccion").textContent = CONFIG.instruccion;
+  $("rango").textContent = fmtRango.format(parseISO(CONFIG.inicio)) + " – " + fmtRango.format(parseISO(CONFIG.fin));
+  construirCalendario(); renderCalendario();
+  try{
+    respuestas = await cargarRespuestas();
+  }catch(e){
+    $("resumen").textContent = "No se pudieron cargar los resultados.";
+  }
+  // Recordar el nombre en este dispositivo
+  try{ const yo = localStorage.getItem(LS_KEY+":yo"); if(yo){ $("nombre").value = yo; } }catch(e){}
+  revisarNombre(true); renderResultados();
+}
+iniciar();
+</script>
+</body>
+</html>
